@@ -81,6 +81,10 @@ article {
   border-radius: 10px;
   overflow: auto;
 }
+/* keeping the line breaks the user typed */
+article p {
+  white-space: pre-wrap;
+}
 .entries-container {
   display: flex;
   flex-direction: column;

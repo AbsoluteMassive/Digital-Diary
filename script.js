@@ -1,7 +1,7 @@
 // Storing references to the input fields in variables
 const titleInput = document.getElementById("title");
 const textAreaInput = document.getElementById("textarea");
-const saveBtn = document.querySelector(".save");
+const form = document.getElementById("form");
 
 //"let" to allow reassignment for the array
 let articles = [];
@@ -11,24 +11,37 @@ const entries = localStorage.getItem("entries");
 if (entries) {
   articles = JSON.parse(entries);
 }
-//function to create and push the object into the array using click event
-function pushObject() {
+// shows a message on the field if it only contains spaces
+function hasText(input) {
+  if (input.value.trim() === "") {
+    input.setCustomValidity("Please write something other than spaces.");
+    input.reportValidity();
+    return false;
+  }
+  return true;
+}
+//function to create and push the object into the array using submit event
+function saveEntry(event) {
+  // stops the browser from reloading and putting the entry in the URL
+  event.preventDefault();
+  if (!hasText(titleInput) || !hasText(textAreaInput)) {
+    return;
+  }
   const formData = {
     title: titleInput.value.trim(),
     textarea: textAreaInput.value.trim(),
   };
-  if (formData.title === "" || formData.textarea === "") {
-    // condition to prevent white text to be saved
-    return;
-  } else {
-    articles.push(formData); // push to array
-    localStorage.setItem(`entries`, JSON.stringify(articles)); // saving it to local storagge using JSON
-  }
+  articles.push(formData); // push to array
+  localStorage.setItem("entries", JSON.stringify(articles)); // saving it to local storage using JSON
+  location.href = "vault.html";
 }
-// checking if the page contains the save button
-if (saveBtn) {
-  // event added to the button
-  saveBtn.addEventListener("click", pushObject);
+// checking if the page contains the form
+if (form) {
+  form.addEventListener("submit", saveEntry);
+  // clearing the message once the user starts typing again
+  [titleInput, textAreaInput].forEach((input) => {
+    input.addEventListener("input", () => input.setCustomValidity(""));
+  });
 }
 
 const homeContainer = document.querySelector(".entriesM");
@@ -125,7 +138,6 @@ if (clearBtn2) {
 }); */
 // form clear
 const discard = document.getElementById("discard");
-const form = document.getElementById("form");
 if (discard) {
   discard.addEventListener("click", () => {
     form.reset();
