@@ -298,6 +298,19 @@ textarea:focus {
   border-color: whitesmoke;
   border: 1px solid whitesmoke;
 }
+.dark-mode .btn-style,
+.dark-mode #clear-btn,
+.dark-mode #clear-btn2 {
+  background-color: transparent;
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+}
+.dark-mode #dark-mode,
+.dark-mode #dark-mode2,
+.dark-mode .save,
+.dark-mode .save-entry-1 {
+  border: 2px solid whitesmoke;
+}
 .dark-mode .fa-circle-user {
   color: whitesmoke;
 }

@@ -3,10 +3,19 @@ const titleInput = document.getElementById("title");
 const textAreaInput = document.getElementById("textarea");
 const form = document.getElementById("form");
 
+// reading from local storage without stopping the script if the browser blocks it
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 //"let" to allow reassignment for the array
 let articles = [];
 //including previous entries in the array
-const entries = localStorage.getItem("entries");
+const entries = readStorage("entries");
 // conditional to check if there are previous entries
 if (entries) {
   articles = JSON.parse(entries);
@@ -146,38 +155,39 @@ if (discard) {
 //toggle for dark mode
 const btn = document.querySelector("button#dark-mode");
 const btn2 = document.getElementById("dark-mode2");
-// if dark mode was saved, retrieves "true" and adds dark mode and changes the button textcontent
-if (localStorage.getItem("themeChoice") === "true") {
-  document.body.classList.add("dark-mode");
-  if (btn) {
-    btn.innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
-  }
-  if (btn2) {
-    btn2.innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
-  }
+// adds or removes dark mode and updates the text on both buttons
+function applyTheme(isDark) {
+  document.body.classList.toggle("dark-mode", isDark);
+  const label = isDark
+    ? '<i class="fa-solid fa-sun"></i> Light Mode'
+    : '<i class="fa-regular fa-moon"></i> Dark Mode';
+  [btn, btn2].forEach((button) => {
+    if (button) {
+      button.innerHTML = label;
+    }
+  });
 }
 
 function changeTheme() {
-  document.body.classList.toggle("dark-mode");
-  const isDark = document.body.classList.contains("dark-mode");
-  localStorage.setItem("themeChoice", isDark);
-
-  if (isDark) {
-    if (btn) {
-      btn.innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
-    }
-    if (btn2) {
-      btn2.innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
-    }
-  } else {
-    if (btn) {
-      btn.innerHTML = '<i class="fa-regular fa-moon"></i> Dark Mode';
-    }
-    if (btn2) {
-      btn2.innerHTML = '<i class="fa-regular fa-moon"></i> Dark Mode';
-    }
+  const isDark = !document.body.classList.contains("dark-mode");
+  applyTheme(isDark);
+  try {
+    localStorage.setItem("themeChoice", isDark);
+  } catch {
+    // the theme still changes, it just won't be remembered
   }
 }
+
+// using the saved theme when the page loads
+applyTheme(readStorage("themeChoice") === "true");
+
+// the Back button can show an old copy of the page, so apply the saved theme again
+window.addEventListener("pageshow", (event) => {
+  const savedTheme = readStorage("themeChoice");
+  if (event.persisted && savedTheme !== null) {
+    applyTheme(savedTheme === "true");
+  }
+});
 
 if (btn) {
   btn.addEventListener("click", changeTheme);
